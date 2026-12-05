@@ -301,6 +301,9 @@ def _model_rule(draft: str, alert: dict, facts: dict) -> list[tuple[str, str]]:
     if re.search(rf"forecast(?:ed)?\s+(?:to\s+)?(?:reach|cross|exceed|rise\s+(?:to|above))\w*\s+(?:the\s+)?"
                  rf"(?:official\s+)?{cat}\b", draft):
         out.append(("model_rule", f"the stage forecast stays below {cat}: never write that the forecast reaches {cat}"))
+    if not facts.get("context_disagreement") and re.search(r"\buncertain", low):
+        out.append(("model_rule", "the gauge and its signals agree: do not use the word uncertain; state the two model "
+                                  "outputs instead"))
     return out
 
 

@@ -25,6 +25,8 @@ from agentic_ai.tools import Tools  # noqa: E402
 
 
 def make_graph(config=None):
+    from agentic_ai import tracing
+    tracing.configure()               # same LangSmith project as agentic_ai.run (dews-agents), not "default"
     try:
         conn = connect()
         ensure_schema(conn)

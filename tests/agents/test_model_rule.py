@@ -92,3 +92,12 @@ def test_lead_time_is_not_given_when_the_forecasts_disagree():
     assert "Lead time to MINOR: not available (the regression head stays below the category stage)." in t
     assert "lead_time" in _ids(t.replace("not available (the regression head stays below the category stage)", "about 1.5 h"), LLAT, "uncertain")
     assert advisory.lead_time(EV, {**AGREE}) == 1.5            # forecasts agree: the rise-rate estimate stays
+
+
+
+def test_uncertain_is_only_for_signals_that_disagree():
+    t = advisory.template_text(LLAT, EV, CX, "uncertain", 1, None)
+    assert "model_rule" not in _ids(t, LLAT, "uncertain")
+    assert "model_rule" in _ids(t + "\nUncertainty: confidence uncertain.", LLAT, "uncertain")
+    facts = advisory.build_facts(LLAT, EV, CX, 1)
+    assert "do not use the word uncertain" in advisory.llm_user_prompt(facts, "uncertain", None, [])

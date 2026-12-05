@@ -131,11 +131,17 @@ def build_graph(tools, run: Run):
 
     def coordinator(s: State) -> dict:
         t0 = _now()
-        run.alert_id = s["alert_id"]          # Studio builds the graph before it knows the alert
+        aid = str(s["alert_id"]).strip()
+        if aid.count("|") == 3 and aid.rsplit("|", 1)[-1].isdigit():   # an advisory id pasted (alert_id|version)
+            aid = aid.rsplit("|", 1)[0]
+        if aid.lower() == "latest" and hasattr(tools, "latest_alert_id"):   # Studio: the newest alert in the database
+            aid = tools.latest_alert_id() or aid
+        s = {**s, "alert_id": aid}
+        run.alert_id = aid                    # Studio builds the graph before it knows the alert
         run.event("coordinator", "start", {"alert_id": s["alert_id"]})
         alert = run.call("coordinator", "get_alert", s["alert_id"])
         if alert is None:
-            return _drop(s, t0, "alert not found")
+            return _drop(s, t0, f"alert not found: {aid} (give an alert_id, or \"latest\")")
         if alert["kind"] == "retract":
             return _drop(s, t0, "retraction: nothing to advise")
         existing = [a for a in run.call("coordinator", "get_episode_history", s["alert_id"])["advisories"]
@@ -157,7 +163,7 @@ def build_graph(tools, run: Run):
                                          "earlier": episode["earlier_alert_categories"], "edit_examples": len(examples)})
         run.row("coordinator", t0, f"alert {s['alert_id']} ({alert['category']}, {alert['mode']})",
                 {"plan": plan, "urgent": urgent, "update_n": update_n, "episode": episode, "edit_examples": len(examples)})
-        return {"alert": alert, "urgent": urgent, "plan": plan, "update_n": update_n, "episode": episode,
+        return {"alert_id": aid, "alert": alert, "urgent": urgent, "plan": plan, "update_n": update_n, "episode": episode,
                 "examples": examples, "attempt": 0, "feedback": [], "tokens": 0, "outcome": "pending",
                 "judges": []}
 

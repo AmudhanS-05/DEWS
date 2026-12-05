@@ -210,6 +210,12 @@ class Tools:
                 "alert_rule": det.get("alert_rule"), "tau": det.get("tau"),
                 "as_of": as_of, "episode_start": episode, "status": a["status"]}
 
+    def latest_alert_id(self, mode: str | None = None) -> str | None:
+        """Newest alert (for LangGraph Studio's input "latest")."""
+        rows = self._q("SELECT alert_id FROM alerts WHERE (%s::text IS NULL OR mode = %s) "
+                       "ORDER BY raised_at DESC LIMIT 1", (mode, mode))
+        return rows[0]["alert_id"] if rows else None
+
     def get_open_alerts(self, mode: str | None = None) -> list[dict]:
         rows = self._q("SELECT alert_id, site_no, category, mode, raised_at, status FROM alerts "
                        "WHERE status = 'draft' AND (%s::text IS NULL OR mode = %s) ORDER BY raised_at", (mode, mode))

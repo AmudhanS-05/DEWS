@@ -101,6 +101,8 @@ def main(argv=None):
     from agentic_ai import llm
     from agentic_ai.env import load_env
     load_env()
+    from agentic_ai import tracing
+    tracing.configure()               # LangSmith traces go to the dews-agents project, not "default"
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--csv", help="also write the per-case rows here")
     a = p.parse_args(argv)

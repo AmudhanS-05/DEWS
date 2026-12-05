@@ -470,7 +470,10 @@ def mask_numbers(text: str) -> str:
 
 def llm_user_prompt(facts: dict, confidence: str, disagreement: dict | None, feedback: list[str],
                     examples: list[dict] | None = None) -> str:
-    parts = [f"FACTS (JSON):\n{json.dumps(facts, default=str)}", f"Confidence: {confidence}."]
+    model_only = confidence == "uncertain" and facts.get("forecasts_disagree") and not facts.get("context_disagreement")
+    conf = ("normal wording: the gauge and its signals agree, only the model's two outputs differ; state both and do not "
+            "use the word uncertain" if model_only else confidence)
+    parts = [f"FACTS (JSON):\n{json.dumps(facts, default=str)}", f"Confidence: {conf}."]
     if disagreement:
         parts.append(f"The signals disagree. Evidence: {disagreement['evidence']}. Context: {disagreement['context']}.")
     if facts.get("investigator_findings"):

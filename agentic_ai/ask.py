@@ -63,7 +63,9 @@ def connect():
 
 def answer(question: str, complete=None, conn=None) -> dict:
     """{"answer": [lines], "steps": [tool, args, why, rows], "tokens", "stopped"}. Never raises."""
-    from agentic_ai import llm
+    from agentic_ai import llm, tracing
+    if complete is None:
+        tracing.configure()           # LangSmith traces go to the dews-agents project, not "default"
     complete = complete or llm.complete
     own = conn is None
     try:
