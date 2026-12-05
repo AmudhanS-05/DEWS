@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "dews_advisory": "./agentic_ai/studio.py:make_graph"
+  },
+  "env": ".env"
+}

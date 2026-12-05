@@ -7,3 +7,4 @@
 -r requirements-ml.txt        # ml/: pandas, scikit-learn, eccodes (MRMS GRIB2), matplotlib
 -r requirements-agents.txt    # agentic_ai/: LangGraph, Groq / Gemini / Ollama chat models, LangSmith
 pytest==8.3.3
+langgraph-cli[inmem]       # optional: `langgraph dev` opens the advisory graph in LangGraph Studio (langgraph.json)

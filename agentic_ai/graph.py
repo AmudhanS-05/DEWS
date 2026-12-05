@@ -131,6 +131,7 @@ def build_graph(tools, run: Run):
 
     def coordinator(s: State) -> dict:
         t0 = _now()
+        run.alert_id = s["alert_id"]          # Studio builds the graph before it knows the alert
         run.event("coordinator", "start", {"alert_id": s["alert_id"]})
         alert = run.call("coordinator", "get_alert", s["alert_id"])
         if alert is None:
