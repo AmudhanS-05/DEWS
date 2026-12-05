@@ -281,3 +281,4 @@ table.io td:nth-child(1){width:16%}table.io td:nth-child(2){width:18%}table.io t
 
 .ask{display:flex;gap:8px;margin-bottom:6px}.ask input{flex:1;font:inherit;padding:6px 10px;border-radius:8px;border:1px solid rgba(127,140,160,.4);background:transparent;color:inherit}
 .ask-chips{margin-bottom:8px}.ask-a{padding:10px 12px;border-radius:10px;margin-bottom:8px}.ask-a ul{margin:6px 0;padding-left:18px}
+.ag-head{margin-bottom:2px}.ag-links{margin-top:3px}

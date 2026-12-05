@@ -75,7 +75,7 @@ function agentState(d){
   set("notifier",s==="sent"?"ok":"absent",[s==="sent"?"delivered":"not reached"]);
   return st;
 }
-function edgeClass(st,from,to){ const a=st[from].status, b=st[to].status, seen=x=>x!=="absent"; if(b==="run") return "flow"; if(seen(a)&&b==="warn"&&to==="human") return "flow"; return seen(a)&&seen(b)?"idle":"inactive"; }
+function edgeClass(st,from,to){ const a=st[from].status, b=st[to].status, seen=x=>x!=="absent"; if(b==="run") return "flow"; if(seen(a)&&b==="warn"&&to==="human"&&(st.human.lines||[])[0]==="waiting for a person") return "flow"; return seen(a)&&seen(b)?"idle":"inactive"; }
 function agentGraph(d){
   const st=agentState(d);
   const edges=AE.map(([id,f,t,p])=>`<path d="${p}" class="edge ${edgeClass(st,f,t)}" marker-end="url(#agarr)"/>`).join("");
@@ -94,13 +94,9 @@ function agentsAt(events,i){
 }
 let agLast=null, agPick="", agFollow=true;
 function drawAgentStep(){
-  const d=agLast; if(!d||!d.run) return; const ev=d.events||[], rg=$("ag-t");
-  rg.max=Math.max(0,ev.length-1); if(agFollow) rg.value=rg.max;
-  const i=+rg.value, end=i>=ev.length-1;
-  $("ag-t-l").textContent=ev.length?`step ${i+1} of ${ev.length} · ${new Date(ev[i].ts).toLocaleTimeString([], {hour12:false})} · ${ev[i].agent} ${ev[i].kind}`:"";
-  setHtml("ag-graph",agentGraph(end?d:{...d,...agentsAt(ev,i),active:true,advisory:null}));
+  const d=agLast; if(!d||!d.run) return;
+  setHtml("ag-graph",agentGraph(d));
 }
-$("ag-t").addEventListener("input",()=>{ agFollow=+$("ag-t").value>=+$("ag-t").max; drawAgentStep(); });
 $("ag-run").addEventListener("change",e=>{ agPick=e.target.value; agFollow=true; loadAgents(); });
 const AG_ROLE={coordinator:"Coordinator · code, no LLM",evidence:"Evidence · code, parallel",context:"Context · code, parallel",reconcile:"Reconcile · rules, no LLM",investigator:"Investigator · LLM chooses MCP tools (at most 4)",
   writer:"Writer · LLM (Groq)",reviewer:"Reviewer · 26 rules + LLM judge (Gemini)",save:"Save · code, via MCP"};
@@ -132,7 +128,8 @@ function drawAgentIO(rows){
       else{
         const ans=(d.answer||[]).length?"<ul>"+d.answer.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>":`<div class="note">${d.stopped==="llm_unavailable"?"the LLM is not reachable: "+esc(d.error||""):d.stopped==="no_database"?"PostgreSQL is not reachable":"no answer"}</div>`;
         const steps=(d.steps||[]).map(s=>`<div class="note">${s.rejected?"rejected ":""}<code>${esc(s.tool)}</code>(${esc(Object.values(s.args||{}).join(", "))})${s.rows!=null?" · "+s.rows+" rows":""}${s.why?" · "+esc(s.why):""}</div>`).join("");
-        html=ans+(steps?`<details><summary class="note">${d.steps.length} quer${d.steps.length===1?"y":"ies"} chosen by the agent · ${num(d.tokens||0)} tokens</summary>${steps}</details>`:"");
+        const rm=(d.removed||[]).length?`<div class="note">${d.removed.length} line${d.removed.length>1?"s":""} left out: ${d.removed.length>1?"their numbers were":"its numbers were"} not in any query result.</div>`:"";
+        html=ans+rm+(steps?`<details><summary class="note">${d.steps.length} quer${d.steps.length===1?"y":"ies"} chosen by the agent · ${num(d.tokens||0)} tokens</summary>${steps}</details>`:"");
       }
     }catch(e){ html='<div class="note">cannot reach the console server</div>'; }
     const p=$("ask-pending"); p.removeAttribute("id"); p.querySelector(".note").outerHTML=html; btn.disabled=false;
@@ -146,10 +143,15 @@ async function loadAgents(){
     const sel=$("ag-run"), opts=`<option value="">newest run (follows live)</option>`+(d.runs||[]).map(r=>`<option value="${esc(r.run_id)}">${new Date(r.ended_at).toLocaleString([], {hour12:false})} · ${esc(String(r.alert_id).split("|").slice(0,2).join(" "))}</option>`).join("");
     if(sel.dataset.h!==opts){ sel.innerHTML=opts; sel.dataset.h=opts; sel.value=agPick; }
     if(!d.ok){ $("ag-note").textContent=d.error; setHtml("ag-graph",agentGraph({})); return; }
-    const ls=d.langsmith&&d.langsmith.enabled?` · LangSmith traces in project <b>${esc(d.langsmith.project)}</b> (<a href="https://smith.langchain.com" target="_blank" rel="noopener">open</a>)`:" · LangSmith tracing off";
+    const links=[d.langsmith&&d.langsmith.enabled?`<a href="${esc(d.langsmith.url||"https://smith.langchain.com")}" target="_blank" rel="noopener">LangSmith project ${esc(d.langsmith.project)}</a>`:"LangSmith tracing off",
+      d.run&&d.run.trace_url?`<a href="${esc(d.run.trace_url)}" target="_blank" rel="noopener">LangSmith trace of this run</a>`:"",
+      d.studio?`<a href="${esc(d.studio)}" target="_blank" rel="noopener">LangGraph Studio</a>`:`<span title="start it with: langgraph dev">LangGraph Studio (not running)</span>`].filter(Boolean).join(" · ");
+    const ls=`<div class="ag-links">${links}</div>`;
     if(!d.run){ $("ag-note").innerHTML="No agent run recorded yet. A run appears after python -m agentic_ai.run --alert-id &lt;id&gt;."+ls; setHtml("ag-graph",agentGraph({})); $("ag-agents").innerHTML=""; $("ag-events").innerHTML=""; $("ag-io").innerHTML=""; return; }
     const r=d.run;
-    $("ag-note").innerHTML=`${d.active?"<b>Running now</b>":"Last run"} <b>${esc(r.run_id)}</b> for alert <b>${esc(r.alert_id)}</b>${r.mode?" · <b>"+esc(r.mode)+"</b>":""} · ${r.duration_s==null?"":r.duration_s.toFixed(1)+" s"} · ${r.review_rounds} review round${r.review_rounds===1?"":"s"} · last verdict ${esc(r.last_verdict||"none")} · ${d.disagreements} disagreement${d.disagreements===1?"":"s"} · ${new Date(r.ended_at).toLocaleString([], {hour12:false})}${ls}${r.trace_url?` · <a href="${esc(r.trace_url)}" target="_blank" rel="noopener">trace of this run</a>`:" · no trace link stored for this run"}`;
+    const adv=d.advisory?` · advisory v${d.advisory.version} (${esc(d.advisory.status)})`:"";
+    $("ag-note").innerHTML=`<div class="ag-head"><b>${d.active?"Running now":"Last run"}</b> · alert <b>${esc(r.alert_id)}</b>${r.mode?" · "+esc(r.mode):""}</div>`
+      +`<div>${new Date(r.ended_at).toLocaleString([], {hour12:false})} · ${r.duration_s==null?"":r.duration_s.toFixed(1)+" s"} · review rounds ${r.review_rounds} · verdict ${esc(r.last_verdict||"none")} · disagreements ${d.disagreements}${adv} · run ${esc(r.run_id)}</div>`+ls;
     drawAgentStep();
     drawAgentIO(d.io||[]);
     $("ag-agents").innerHTML=d.agents.map(a=>`<tr><td>${esc(a.agent)}</td><td class="r">${a.starts}</td><td class="r">${a.ms?(a.ms/1000).toFixed(1)+" s":""}</td><td class="r">${a.tool_calls||""}</td><td class="r">${a.tokens?num(a.tokens):""}</td><td>${esc(a.verdict||"")}</td></tr>`).join("");

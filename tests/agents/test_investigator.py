@@ -79,3 +79,23 @@ def test_an_open_checklist_item_gets_one_reminder():
     stubborn = inv.investigate(scripted('{"done": true, "findings": []}', '{"done": true, "findings": []}'), case["alert"],
                                case["ev"], case["cx"], case["conf"], case["dis"], lambda n, *a, **k: ev.CANNED[n])
     assert stubborn["steps"] == [] and stubborn["stopped"] == "done"     # reminded once, then its choice stands
+
+
+def test_ask_drops_numbers_no_query_returned_and_asks_again():
+    from agentic_ai import ask
+
+    class Cur:
+        def __init__(self): self.description = [("site_no",), ("nwps_lid",), ("name",)]
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def execute(self, sql, params): pass
+        def fetchall(self): return [("08151500", "LLAT2", "Llano River at Llano")]
+
+    class Conn:
+        def cursor(self): return Cur()
+
+    llm = scripted('{"tool": "find_gauges", "args": {"query": "Llano"}}',
+                   '{"done": true, "findings": ["Llano River at Llano (08151500): minor 16.5 ft."]}',
+                   '{"done": true, "findings": ["Llano River at Llano is gauge LLAT2 (08151500)."]}')
+    res = ask.answer("flood stages of the Llano gauge?", llm, Conn())
+    assert res["answer"] == ["Llano River at Llano is gauge LLAT2 (08151500)."] and res["removed"] == []

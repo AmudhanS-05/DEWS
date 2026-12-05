@@ -624,6 +624,22 @@ def detection_rows(cur) -> dict:
     return {"rows": rows, "used": used, "active": active}
 
 
+_STUDIO = {"t": 0.0, "up": False}
+
+
+def studio_url() -> str | None:
+    """LangGraph Studio link when `langgraph dev` is serving on this machine (checked at most every 15 s)."""
+    import socket
+    if time.time() - _STUDIO["t"] > 15:
+        try:
+            with socket.create_connection(("127.0.0.1", 2024), timeout=0.3):
+                _STUDIO["up"] = True
+        except OSError:
+            _STUDIO["up"] = False
+        _STUDIO["t"] = time.time()
+    return "https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024" if _STUDIO["up"] else None
+
+
 def langsmith_status() -> dict:
     """Whether agent runs are traced to LangSmith (never the key). Tracing is optional and lives in the agents' own process."""
     load_env()
@@ -858,6 +874,7 @@ def agent_run_view(events: list[dict]) -> dict:
             a["tool_calls"] += 1
         elif e["kind"] == "verdict":
             a["verdict"] = d.get("verdict")
+            a["tokens"] += d.get("tokens") or 0           # the reviewer's judge reports its tokens on the verdict
     for a in agents.values():
         a["open"] = a["starts"] > a["ends"]
     return {"agents": list(agents.values()), "disagreements": sum(1 for e in events if e["kind"] == "disagreement"),
@@ -903,7 +920,7 @@ def agents_api(run_id: str | None = None) -> dict:
                 tr = cur.fetchone()
                 run["trace_url"] = safe_trace_url(tr[0]) if tr else None
             view = agent_run_view(events)
-            return {"ok": True, "run": run, "runs": runs, **view, "io": io, "active": age < ACTIVE_RUN_S and any(a["open"] for a in view["agents"]), "langsmith": langsmith_status(),
+            return {"ok": True, "run": run, "runs": runs, **view, "io": io, "studio": studio_url(), "active": age < ACTIVE_RUN_S and any(a["open"] for a in view["agents"]), "langsmith": langsmith_status(),
                     "advisory": {"version": adv[0], "source": adv[1], "status": adv[2]} if adv else None,
                     "events": [e for e in events if e["kind"] != "token_chunk"][-400:]}
         finally:

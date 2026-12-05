@@ -23,7 +23,8 @@ TOOLS = {
 }
 SYSTEM = ("You answer questions from a flood duty officer about river gauges in this database (USGS gauges with official "
           "NWS flood stages). Look things up with the tools: start with find_gauges when the question names a river, creek, "
-          "place or NWS id. Answer only from tool results; if they hold nothing, say the database has no record of it. "
+          "place or NWS id; it returns names and ids only, so official stages come from gauge_levels and floods from "
+          "past_floods. Answer only from tool results; if they hold nothing, say the database has no record of it. "
           "Each answer line is one short sentence naming the gauge and the date, with its number and unit.")
 DONE = '{"done": true, "findings": ["<answer line>", ...]}  to answer (at most 6 lines).'
 
@@ -72,15 +73,25 @@ def answer(question: str, complete=None, conn=None) -> dict:
         conn = conn or connect()
     except Exception as e:  # noqa: BLE001
         return {"answer": [], "steps": [], "tokens": 0, "stopped": "no_database", "error": str(e).splitlines()[0][:120]}
+    q = "QUESTION: " + question.strip()[:500]
     try:
-        res = investigator.react(complete, SYSTEM, "QUESTION: " + question.strip()[:500], TOOLS,
-                                 lambda name, args: run_query(conn, name, args), MAX_CALLS, DONE)
+        res = investigator.react(complete, SYSTEM, q, TOOLS, lambda name, args: run_query(conn, name, args), MAX_CALLS, DONE)
+        kept, dropped = investigator.checked_findings(res["findings"], res["steps"], q)
+        if dropped and res["stopped"] == "done":
+            # an answer line had numbers no query returned (seen: official stages "answered" from find_gauges alone):
+            # ask once more, telling it which lines were unsupported
+            again = investigator.react(complete, SYSTEM, q + "\n\nAn earlier answer gave numbers that no query returned: "
+                                       + " | ".join(dropped) + ". Look them up with the queries, or leave them out.",
+                                       TOOLS, lambda name, args: run_query(conn, name, args), MAX_CALLS, DONE)
+            res = {**again, "steps": res["steps"] + again["steps"], "tokens": res["tokens"] + again["tokens"]}
+            kept, dropped = investigator.checked_findings(again["findings"], res["steps"], q)
     finally:
         if own:
             conn.close()
     steps = [{"tool": s["tool"], "args": s.get("args"), "why": s.get("why"), "rejected": s.get("rejected"),
               "rows": len(s["result"]) if isinstance(s.get("result"), list) else None} for s in res["steps"]]
-    return {"answer": res["findings"], "steps": steps, "tokens": res["tokens"], "stopped": res["stopped"], "error": res.get("error")}
+    return {"answer": kept, "removed": dropped, "steps": steps, "tokens": res["tokens"], "stopped": res["stopped"],
+            "error": res.get("error")}
 
 
 if __name__ == "__main__":

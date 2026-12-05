@@ -160,7 +160,7 @@
   <section id="tab-agents" hidden>
     <h2 style="margin-top:4px">Agent graph</h2>
     <div class="note" id="ag-note" style="margin-bottom:8px"></div>
-    <div class="ag-scrub"><label class="note">Run <select id="ag-run" aria-label="Agent run"></select></label><input type="range" id="ag-t" min="0" max="0" value="0" aria-label="Step through this run"><span class="note" id="ag-t-l"></span></div>
+    <div class="ag-scrub"><label class="note">Run <select id="ag-run" aria-label="Agent run"></select></label></div>
     <div class="canvas agraph" id="ag-graph"></div>
     <div class="legend">
       <span><span class="dot ok"></span>finished in this run</span>
@@ -170,12 +170,10 @@
       <span>green dashes moving = work flowing into that step</span>
     </div>
     <h2>Ask the database</h2>
-    <div class="note" style="margin-bottom:6px">An agent answers from PostgreSQL: it picks fixed, read-only queries (gauges, official stages, past floods, high-water days, alerts, advisories) and never writes SQL.</div>
     <form id="ask-f" class="ask"><input id="ask-q" type="text" maxlength="500" placeholder="e.g. Which floods has Shoal Creek had? When was LLAT2 last above action stage?" aria-label="Question"><button class="btn" id="ask-b">Ask</button></form>
     <div class="ask-chips note"><a href="#" data-q="Which floods has Shoal Creek had, and how high did they peak?">Shoal Creek floods</a> · <a href="#" data-q="What are the official flood stages of the Llano River gauge?">Llano River stages</a> · <a href="#" data-q="Which alerts were raised for AHOT2 and were they approved?">AHOT2 alerts</a></div>
     <div id="ask-out"></div>
     <h2>Agent inputs and outputs, this run</h2>
-    <div class="note" style="margin-bottom:6px">Each step as it ran: what it read (MCP tool calls to PostgreSQL), what it was given, and what it passed on. Coordinator, Evidence, Context and Reconcile are code; the Writer and the Reviewer's judge are LLMs. The LLM never calls a tool.</div>
     <div id="ag-io"></div>
     <h2>Time per agent, last run</h2>
     <table><thead><tr><th>Agent</th><th class="r">Starts</th><th class="r">Time</th><th class="r">Tool calls</th><th class="r">Tokens</th><th>Verdict</th></tr></thead><tbody id="ag-agents"></tbody></table>
