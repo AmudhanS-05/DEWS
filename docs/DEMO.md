@@ -19,13 +19,56 @@ only then is it emailed, and every step is timed. We can kill any component and 
 The system supports officials; it is not an official warning authority.
 
 ## Starting everything
-`scripts\start_demo.ps1` starts all of this (`scripts\stop_demo.ps1` stops it). By hand, in separate windows from the repo root with the venv active:
+From the repository root, with Docker Desktop running and the virtual environment active (`.venv` in the repo, or
+`..\spaenv`; or pass `-Venv <folder>` / set `DEWS_VENV`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1            # Docker stack, Faust x3, sink, forecaster, notifier, live producers, console
+powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1 -Agents    # the same, plus the agents consumer
+powershell -ExecutionPolicy Bypass -File scripts\stop_demo.ps1             # stops all of it; Kafka and PostgreSQL data are kept
+powershell -ExecutionPolicy Bypass -File scripts\stop_demo.ps1 -KeepDocker # stop the processes, leave Kafka and PostgreSQL up
+```
+
+Both scripts are safe to run twice. Logs: `gate_output\<name>.log` and `.err`. Console: http://127.0.0.1:8765.
+
+**The agents consumer is not started by default**, because every alert then costs LLM calls (Groq writer and
+investigator, Gemini judge). Start it in one of three ways:
+- `start_demo.ps1 -Agents`;
+- the console's Control tab, Processes, "Agents consumer", Start (it begins at the newest alert);
+- by hand: `python -m agentic_ai.run` (reads `alerts.flood`; Ctrl-C stops it).
+
+Without it, a replay still raises alerts and the template advisory (v1); "Run agents" on the Control tab then runs the
+agents once on that flood's standing alerts.
+
+By hand, in separate windows, instead of the script:
 ```powershell
 cd docker; docker compose up -d; cd ..
 python -m dashboard.flow_monitor                     # http://127.0.0.1:8765
 python -m producers.usgs_iv_producer                 # live gauges
 faust -A streams.faust_app worker -l info --web-port 6066   # and 6067, 6068
+python -m storage.sink ; python -m streams.forecaster ; python -m alerting.notifier
+python -m agentic_ai.run                             # agents consumer (optional, LLM calls)
 ```
+
+### Agent features
+```powershell
+python -m agentic_ai.run --alert-id "<alert_id>" --force     # one alert, step by step (force re-runs an alert that has a draft)
+$env:INVESTIGATOR = "always"                                 # always | uncertain | off (before starting the agents)
+python -m agentic_ai.ask "Which floods has Shoal Creek had?" # database chat from the terminal (also on the Agents tab)
+python -m agentic_ai.eval.investigator_eval --csv gate_output/investigator_eval.csv   # investigator tool choices, 10 cases
+python -m pytest -q tests/agents                             # agent tests, scripted LLM replies (no API calls)
+```
+Recent replayed alert ids:
+`docker exec -it flood-postgres psql -U spa_user -d disaster_warning -c "SELECT alert_id FROM alerts WHERE mode='SIMULATION' ORDER BY raised_at DESC LIMIT 5;"`
+
+### LangGraph Studio
+```powershell
+pip install -U "langgraph-cli[inmem]"
+langgraph dev            # serves the graph "dews_advisory" (langgraph.json) at http://127.0.0.1:2024 and opens Studio
+```
+In Studio, choose `dews_advisory`, enter `{"alert_id": "<alert_id>", "force": true}` and press Submit: each node lights
+up and the state after each step can be opened. Studio shows only runs submitted from Studio; runs of the agents
+consumer are separate processes and appear on the console's Agents tab and, with LangSmith tracing on, in LangSmith.
 
 ## Roles on demo day
 One person narrates, one drives the console and terminals, one handles questions and the Power BI screen.

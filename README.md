@@ -129,6 +129,15 @@ cd docker; docker compose up -d; cd ..       # 3 Kafka brokers + PostgreSQL (tab
 python -m dashboard.flow_monitor             # console at http://127.0.0.1:8765
 ```
 
+Start or stop the whole demo with one command each (agents consumer optional, it makes LLM calls on every alert):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1 -Agents
+powershell -ExecutionPolicy Bypass -File scripts\stop_demo.ps1
+```
+
+Agent commands (single alert, database chat, investigator evaluation, LangGraph Studio): [Demo guide](docs/DEMO.md#agent-features).
+
 No Docker yet? `python -m dashboard.flow_monitor --demo` shows the console on scripted data. The database user and
 password in `docker/docker-compose.yml` are local demo defaults: change them before exposing anything
 ([Setup](docs/guide/02-setup.md#2-start-kafka-and-postgresql)). Next, replay a past flood end to end:

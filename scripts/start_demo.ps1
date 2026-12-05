@@ -2,6 +2,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1 -NoLiveProducer
+#   powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1 -Agents     # also the agents consumer (LLM calls on each new alert)
 #   powershell -ExecutionPolicy Bypass -File scripts\start_demo.ps1 -Venv C:\path\to\venv     (or set DEWS_VENV)
 #
 # Safe to run twice: whatever is already running is left alone. Background processes run hidden, with their output in
@@ -9,6 +10,7 @@
 # Stop with scripts\stop_demo.ps1.
 param(
     [switch]$NoLiveProducer,
+    [switch]$Agents,          # off by default: every alert then costs LLM calls; the console's Control tab can start it later
     [int]$TimeoutS = 600,
     [string]$Venv = $env:DEWS_VENV     # folder of the virtual environment; default .venv in the repo, else ..\spaenv
 )
@@ -61,6 +63,9 @@ $services = @(
     @{ name = 'notifier'; pattern = '-m alerting[.]notifier'; exe = $python; args = @('-m', 'alerting.notifier') },
     @{ name = 'console'; pattern = '-m dashboard[.]flow_monitor'; exe = $python; args = @('-m', 'dashboard.flow_monitor') }
 )
+if ($Agents) {
+    $services += @{ name = 'agents'; pattern = '-m agentic_ai[.]run'; exe = $python; args = @('-m', 'agentic_ai.run'); fromNow = $true }
+}
 if (-not $NoLiveProducer) {
     $services += @{ name = 'mrms_producer'; pattern = '-m producers[.]mrms_qpe_producer'; exe = $python; args = @('-m', 'producers.mrms_qpe_producer') }
     $services += @{ name = 'usgs_producer'; pattern = '-m producers[.]usgs_iv_producer'; exe = $python; args = @('-m', 'producers.usgs_iv_producer') }
@@ -110,6 +115,12 @@ if ($seedExit -ne 0) {
 
 $notes = @{}
 foreach ($s in $services) {
+    if ($s.fromNow -and (Find-Service $s.pattern).Count -eq 0) {
+        # first start of the agent group: begin at the newest alert, not at the oldest one on the topic (as the console does)
+        Push-Location $root
+        & $python -c "from dashboard.control import _agents_from_now; _agents_from_now()" *> (Join-Path $logs 'agents_from_now.log')
+        Pop-Location
+    }
     $notes[$s.name] = Start-Service-Hidden $s.name $s.pattern $s.exe $s.args
     $step++
     Show-Step $step $total ("{0}: {1}" -f $s.name, $notes[$s.name])

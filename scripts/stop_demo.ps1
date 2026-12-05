@@ -25,6 +25,7 @@ $services = @(
     @{ name = 'live producer'; pattern = '-m producers[.]usgs_iv_producer' },
     @{ name = 'rain producer'; pattern = '-m producers[.]mrms_qpe_producer' },
     @{ name = 'replay'; pattern = '-m producers[.]replay_producer' },
+    @{ name = 'agents consumer'; pattern = '-m agentic_ai[.]run' },
     @{ name = 'Faust workers'; pattern = 'faust_app.*worker' },
     @{ name = 'forecaster'; pattern = '-m streams[.]forecaster' },
     @{ name = 'sink'; pattern = '-m storage[.]sink' },
