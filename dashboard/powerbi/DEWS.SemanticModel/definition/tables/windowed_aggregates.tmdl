@@ -91,6 +91,16 @@ table windowed_aggregates
 		summarizeBy: none
 		sourceColumn: rain_24h
 
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 36335b4c-4b33-4f34-adaa-3484355f734d
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
 	partition windowed_aggregates = m
 		mode: directQuery
 		source =

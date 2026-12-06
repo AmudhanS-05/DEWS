@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "1958573decc4e3040666",
   "position": {
-    "x": 16,
-    "y": 160,
+    "x": 16.409193913887989,
+    "y": 320.72515377144708,
     "z": 300,
-    "height": 400,
-    "width": 260,
+    "height": 399.39328277356447,
+    "width": 242.96424702058502,
     "tabOrder": 300
   },
   "visual": {
@@ -76,7 +76,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "t",
+                    "Name": "g",
                     "Entity": "gauge_levels",
                     "Type": 0
                   }
@@ -90,7 +90,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "t"
+                                  "Source": "g"
                                 }
                               },
                               "Property": "site_no"
@@ -101,7 +101,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'08156800'"
+                                "Value": "'08152000'"
                               }
                             }
                           ]

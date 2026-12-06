@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "9d0732ca69564c0a3308",
   "position": {
-    "x": 504,
-    "y": 168,
+    "x": 504.20977662674005,
+    "y": 261.05535772094527,
     "z": 410,
-    "height": 240,
-    "width": 760,
+    "height": 257.9414951245937,
+    "width": 760.51137594799559,
     "tabOrder": 410
   },
   "visual": {
@@ -92,6 +92,35 @@
         ],
         "isDefaultSort": true
       }
+    },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "logAxisScale": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "invertAxis": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [

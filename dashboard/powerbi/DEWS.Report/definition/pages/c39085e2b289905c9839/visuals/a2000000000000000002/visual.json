@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "a2000000000000000002",
   "position": {
-    "x": 16,
-    "y": 168,
+    "x": 16.641386782231852,
+    "y": 168.0780065005417,
     "z": 210,
-    "height": 100,
-    "width": 180,
+    "height": 149.77248104008666,
+    "width": 179.726977248104,
     "tabOrder": 210
   },
   "visual": {
@@ -76,7 +76,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "t",
+                    "Name": "e",
                     "Entity": "evaluation_runs",
                     "Type": 0
                   }
@@ -90,7 +90,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "t"
+                                  "Source": "e"
                                 }
                               },
                               "Property": "data_source"

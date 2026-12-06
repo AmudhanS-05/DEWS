@@ -24,3 +24,4 @@ table latency_stage
 					Data
 
 	annotation PBI_ResultType = Table
+

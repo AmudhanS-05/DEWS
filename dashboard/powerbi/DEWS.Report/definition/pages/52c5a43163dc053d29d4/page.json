@@ -145,6 +145,7 @@
       }
     ]
   },
+  "visibility": "HiddenInViewMode",
   "visualInteractions": [
     {
       "source": "4bc19a60e3001a3cd837",
@@ -154,11 +155,6 @@
     {
       "source": "4bc19a60e3001a3cd837",
       "target": "9d0732ca69564c0a3308",
-      "type": "NoFilter"
-    },
-    {
-      "source": "4bc19a60e3001a3cd837",
-      "target": "a3000000000000000002",
       "type": "NoFilter"
     },
     {
@@ -174,11 +170,6 @@
     {
       "source": "fada142e05969b572d61",
       "target": "9d0732ca69564c0a3308",
-      "type": "NoFilter"
-    },
-    {
-      "source": "fada142e05969b572d61",
-      "target": "a3000000000000000002",
       "type": "NoFilter"
     },
     {

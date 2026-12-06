@@ -5,7 +5,7 @@
       "ordinal": 0,
       "scrollPosition": {
         "x": 0,
-        "y": 559.84911416602392
+        "y": 0
       },
       "nodes": [
         {
@@ -251,6 +251,58 @@
           "nodeLineageTag": "71eb552c-1c52-59b3-baee-339a49c1cf94",
           "size": {
             "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3380.0581477245214,
+            "y": 868.33575517304632
+          },
+          "nodeIndex": "flood_chart",
+          "nodeLineageTag": "d0da531a-143c-5680-8034-edcc6aa4ea1a",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3095.8733965438914,
+            "y": 823.40086435039029
+          },
+          "nodeIndex": "gauge_levels",
+          "nodeLineageTag": "5e589a15-43af-5e1d-a93b-16ccd113a3e8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3898.235035959251,
+            "y": 959.40086435039029
+          },
+          "nodeIndex": "latency_stage",
+          "nodeLineageTag": "c55c9783-d3b0-507d-9c51-dac3e70c5104",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3664.235035959251,
+            "y": 917.66074780548217
+          },
+          "nodeIndex": "mode_list",
+          "nodeLineageTag": "623cb592-28a8-59b0-9fb3-cb317d54e219",
+          "size": {
+            "height": 176,
             "width": 234
           },
           "zIndex": 0

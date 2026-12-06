@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "04a7921431ce6b9886a0",
   "position": {
-    "x": 16,
-    "y": 60,
+    "x": 16.641386782231852,
+    "y": 26.626218851570961,
     "z": 200,
-    "height": 100,
-    "width": 180,
+    "height": 133.13109425785481,
+    "width": 179.726977248104,
     "tabOrder": 200
   },
   "visual": {
@@ -76,7 +76,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "t",
+                    "Name": "m",
                     "Entity": "mode_list",
                     "Type": 0
                   }
@@ -90,7 +90,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "t"
+                                  "Source": "m"
                                 }
                               },
                               "Property": "mode"
@@ -101,7 +101,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'SIMULATION'"
+                                "Value": "'LIVE'"
                               }
                             }
                           ]
@@ -158,7 +158,7 @@
           "Version": 2,
           "From": [
             {
-              "Name": "t",
+              "Name": "m",
               "Entity": "mode_list",
               "Type": 0
             }
@@ -172,7 +172,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Source": "t"
+                            "Source": "m"
                           }
                         },
                         "Property": "mode"
@@ -183,14 +183,14 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'SIMULATION'"
+                          "Value": "'LIVE'"
                         }
                       }
                     ],
                     [
                       {
                         "Literal": {
-                          "Value": "'LIVE'"
+                          "Value": "'SIMULATION'"
                         }
                       }
                     ]
@@ -200,7 +200,13 @@
             }
           ]
         },
-        "howCreated": "User"
+        "objects": {
+          "general": [
+            {
+              "properties": {}
+            }
+          ]
+        }
       }
     ]
   }

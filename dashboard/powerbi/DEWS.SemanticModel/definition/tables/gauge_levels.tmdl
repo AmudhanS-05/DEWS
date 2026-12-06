@@ -69,3 +69,4 @@ table gauge_levels
 					Data
 
 	annotation PBI_ResultType = Table
+

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "fada142e05969b572d61",
   "position": {
-    "x": 680,
-    "y": 60,
+    "x": 680.63271939328274,
+    "y": 59.908992416034664,
     "z": 240,
-    "height": 100,
-    "width": 200,
+    "height": 183.05525460455036,
+    "width": 199.69664138678223,
     "tabOrder": 240
   },
   "visual": {
@@ -43,6 +43,53 @@
                 "Literal": {
                   "Value": "'Basic'"
                 }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "e",
+                    "Entity": "evaluation_runs",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "e"
+                                }
+                              },
+                              "Property": "site_no"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'08104900'"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -91,7 +138,7 @@
           "Version": 2,
           "From": [
             {
-              "Name": "t",
+              "Name": "e",
               "Entity": "evaluation_runs",
               "Type": 0
             }
@@ -107,7 +154,7 @@
                           "Column": {
                             "Expression": {
                               "SourceRef": {
-                                "Source": "t"
+                                "Source": "e"
                               }
                             },
                             "Property": "site_no"
@@ -115,13 +162,6 @@
                         }
                       ],
                       "Values": [
-                        [
-                          {
-                            "Literal": {
-                              "Value": "'POOLED'"
-                            }
-                          }
-                        ],
                         [
                           {
                             "Literal": {
@@ -137,7 +177,6 @@
             }
           ]
         },
-        "howCreated": "User",
         "objects": {
           "general": [
             {
