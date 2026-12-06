@@ -5,7 +5,7 @@ forecasts whether each gauge will cross one of its **official NWS flood categori
 turns each alert into a checked, plain-language advisory that **a person must approve** before anything is sent.
 Every step is timestamped, so the end-to-end delay, including the public feed's own delay, is measured, not assumed.
 
-By Aaditey Chalva, Amudhan S and Dhaksha Muthukumaran. MIT licensed.
+By Amudhan S and Dhaksha Muthukumaran. MIT licensed.
 
 ![The console: flat map during a replay of the October 2023 Texas floods, with radar rain and a minor-flood alert](docs/figures/console/map_flat_replay_light.jpg)
 
@@ -181,6 +181,6 @@ service.
 
 ## Licence
 
-The code and documentation are released under the [MIT License](LICENSE), copyright 2026 Aaditey Chalva, Amudhan S,
+The code and documentation are released under the [MIT License](LICENSE), copyright 2026 Amudhan S,
 Dhaksha Muthukumaran. The licence covers this repository's code and documentation only; the data sources above keep
 their own terms.
